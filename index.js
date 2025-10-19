@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         LocalTime for GitHub (24H)
-// @name:zh-CN   GitHub 本地 24 时
+// @name:zh-CN   GitHub 本地时间 (24小时)
 // @namespace    https://github.com/galaxy-sea/LocalTimeForGithub
 // @version      1.0.0
 // @description         Force 24-hour time using the browser's locale on GitHub
