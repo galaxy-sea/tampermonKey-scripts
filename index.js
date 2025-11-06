@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         LocalTime for GitHub (24H)
-// @name:zh-CN   GitHub 本地时间 (24小时)
+// @name:zh-CN   GitHub 本地 24 时
 // @namespace    https://github.com/galaxy-sea/LocalTimeForGithub
 // @version      1.0.0
 // @description         Force 24-hour time using the browser's locale on GitHub
@@ -40,6 +40,13 @@
     hourCycle: 'h23',
   });
 
+  // 日期（仅日期，不含时间）的本地化格式
+  const DATE_ONLY_FORMAT = new Intl.DateTimeFormat(LOCALE, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
   // 这些是 GitHub 常见的时间组件标签
   const TIME_TAGS = ['RELATIVE-TIME', 'TIME-AGO', 'LOCAL-TIME'];
 
@@ -72,6 +79,29 @@
     el.setAttribute('data-24h-done', '1');
   }
 
+  // 「Commits on ...」分组标题本地化
+  function isCommitGroupTitle(node) {
+    return node && node.nodeType === 1 && node.getAttribute('data-testid') === 'commit-group-title';
+  }
+
+  function formatCommitGroupTitle(el) {
+    if (!el || el.getAttribute(DONE_ATTR) === '1') return;
+
+    const raw = el.textContent.trim(); // 例如: "Commits on Oct 30, 2025"
+    const m = raw.match(/^(.*?\bon\b)\s+(.+)$/i);
+    if (!m) return;
+
+    const [, prefix, dateStr] = m;
+    const dt = new Date(dateStr);
+    if (isNaN(dt)) return;
+
+    if (!el.hasAttribute('title')) el.setAttribute('title', raw);
+    el.setAttribute('lang', LOCALE);
+    el.textContent = `${prefix} ${DATE_ONLY_FORMAT.format(dt)}`;
+
+    el.setAttribute(DONE_ATTR, '1');
+  }
+
   function processRoot(root = document) {
     // 先处理自身是时间元素的情况
     if (isTimeEl(root)) formatEl(root);
@@ -79,6 +109,10 @@
     // 再批量处理子元素
     const nodes = root.querySelectorAll(TIME_TAGS.join(','));
     nodes.forEach(formatEl);
+
+    // 处理 commit 分组标题
+    if (isCommitGroupTitle(root)) formatCommitGroupTitle(root);
+    root.querySelectorAll('[data-testid="commit-group-title"]').forEach(formatCommitGroupTitle);
   }
 
   // 初次处理
@@ -124,4 +158,3 @@
     }
   });
 })();
-
