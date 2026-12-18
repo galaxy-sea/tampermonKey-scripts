@@ -36,7 +36,7 @@ local-time/
 sh tools/update-metadata.sh
 ```
 
-脚本自动扫描所有功能目录中的 `*.user.js`，根据 Git `origin` 仓库地址、文件路径和分支更新 `@namespace`、`@homepageURL`、`@supportURL`、`@downloadURL`、`@updateURL`。默认使用 `main` 分支，并将所有脚本的 `@version` 更新为 UTC 时间戳 `YYYYMMDD.HHmmss`（例如 `20261219.83000`），精度为秒，时间段去掉前导零（`083000` → `83000`，午夜 `000000` → `0`）。同一次运行使用相同版本号，不修改名称、说明和匹配站点。
+脚本自动扫描所有功能目录中的 `*.user.js`，根据 Git `origin` 仓库地址、文件路径和分支更新 `@license`（固定为 `Apache-2.0`）、`@namespace`、`@homepageURL`、`@supportURL`、`@downloadURL`、`@updateURL`。默认使用 `main` 分支，并将所有脚本的 `@version` 更新为 UTC 时间戳 `YYYYMMDD.HHmmss`（例如 `20261219.83000`），精度为秒，时间段去掉前导零（`083000` → `83000`，午夜 `000000` → `0`）。同一次运行使用相同版本号，不修改名称、说明和匹配站点。
 
 ```sh
 # 手动指定版本（可选）
@@ -50,3 +50,7 @@ sh tools/update-metadata.sh --check
 ```
 
 移动脚本目录或更换仓库后，运行一次并提交修改即可。
+
+## 许可证
+
+本仓库采用 [Apache License 2.0](LICENSE)。

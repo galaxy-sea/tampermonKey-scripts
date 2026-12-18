@@ -50,6 +50,7 @@ find "$ROOT" \( -type d \( -name '.*' -o -name node_modules -o -name tools \) ! 
       BEGIN {
         home="https://github.com/" ENVIRON["META_REPO"]
         raw="https://raw.githubusercontent.com/" ENVIRON["META_REPO"] "/" ENVIRON["META_BRANCH"] "/" ENVIRON["META_PATH"]
+        values["license"]="Apache-2.0"
         values["namespace"]=home; values["homepageURL"]=home
         values["supportURL"]=home "/issues"; values["downloadURL"]=raw; values["updateURL"]=raw
         if (ENVIRON["META_VERSION"] != "") values["version"]=ENVIRON["META_VERSION"]

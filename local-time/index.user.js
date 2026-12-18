@@ -1,20 +1,20 @@
 // ==UserScript==
 // @name         LocalTime for GitHub (24H)
 // @name:zh-CN   GitHub 本地 24 时
-// @namespace     https://github.com/galaxy-sea/LocalTimeForGithub
-// @version       20261218.161625
+// @namespace     https://github.com/galaxy-sea/tampermonKey-scripts
+// @version       20261218.163546
 // @description         Force 24-hour time using the browser's locale on GitHub
 // @description:zh-CN   在 GitHub 上按浏览器本地语言以 24 小时制显示时间
 // @author       ChangJin Wei (魏昌进)
-// @license      MIT
+// @license       Apache-2.0
 // @match        https://github.com/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=github.com
 // @run-at       document-idle
 // @grant        none
-// @homepageURL   https://github.com/galaxy-sea/LocalTimeForGithub
-// @supportURL    https://github.com/galaxy-sea/LocalTimeForGithub/issues
-// @downloadURL   https://raw.githubusercontent.com/galaxy-sea/LocalTimeForGithub/main/local-time/index.user.js
-// @updateURL     https://raw.githubusercontent.com/galaxy-sea/LocalTimeForGithub/main/local-time/index.user.js
+// @homepageURL   https://github.com/galaxy-sea/tampermonKey-scripts
+// @supportURL    https://github.com/galaxy-sea/tampermonKey-scripts/issues
+// @downloadURL   https://raw.githubusercontent.com/galaxy-sea/tampermonKey-scripts/main/local-time/index.user.js
+// @updateURL     https://raw.githubusercontent.com/galaxy-sea/tampermonKey-scripts/main/local-time/index.user.js
 // ==/UserScript==
 
 (function () {
