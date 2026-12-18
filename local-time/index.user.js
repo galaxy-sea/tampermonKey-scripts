@@ -2,7 +2,7 @@
 // @name         LocalTime for GitHub (24H)
 // @name:zh-CN   GitHub 本地 24 时
 // @namespace     https://github.com/galaxy-sea/tampermonKey-scripts
-// @version       20261218.163546
+// @version       20261218.181400
 // @description         Force 24-hour time using the browser's locale on GitHub
 // @description:zh-CN   在 GitHub 上按浏览器本地语言以 24 小时制显示时间
 // @author       ChangJin Wei (魏昌进)

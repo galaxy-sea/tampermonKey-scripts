@@ -6,7 +6,8 @@
 
 | 分类 | 脚本 | 功能 | 安装 |
 | --- | --- | --- | --- |
-| 时间显示 | [本地 24 小时时间](local-time/) | 按浏览器本地时区和语言显示完整时间，使用 24 小时制 | [安装脚本](https://raw.githubusercontent.com/galaxy-sea/LocalTimeForGithub/main/local-time/index.user.js) |
+| 时间显示 | [本地 24 小时时间](local-time/) | 按浏览器本地时区和语言显示完整时间，使用 24 小时制 | [安装脚本](https://raw.githubusercontent.com/galaxy-sea/tampermonKey-scripts/main/local-time/index.user.js) |
+| 阅读配色 | [护眼背景](eye-care/) | 按比例降低网页亮度、削减蓝色，支持独立设置和按网站开关 | [安装脚本](https://raw.githubusercontent.com/galaxy-sea/tampermonKey-scripts/main/eye-care/index.user.js) |
 
 ## 使用方式
 
