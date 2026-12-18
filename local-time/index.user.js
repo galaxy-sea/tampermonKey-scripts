@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         LocalTime for GitHub (24H)
 // @name:zh-CN   GitHub 本地 24 时
-// @namespace    https://github.com/galaxy-sea/LocalTimeForGithub
-// @version      1.0.0
+// @namespace     https://github.com/galaxy-sea/LocalTimeForGithub
+// @version       20261218.161625
 // @description         Force 24-hour time using the browser's locale on GitHub
 // @description:zh-CN   在 GitHub 上按浏览器本地语言以 24 小时制显示时间
 // @author       ChangJin Wei (魏昌进)
@@ -11,10 +11,10 @@
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=github.com
 // @run-at       document-idle
 // @grant        none
-// @homepageURL  https://github.com/galaxy-sea/LocalTimeForGithub
-// @supportURL   https://github.com/galaxy-sea/LocalTimeForGithub/issues
-// @downloadURL  https://raw.githubusercontent.com/galaxy-sea/LocalTimeForGithub/main/index.js
-// @updateURL    https://raw.githubusercontent.com/galaxy-sea/LocalTimeForGithub/main/index.js
+// @homepageURL   https://github.com/galaxy-sea/LocalTimeForGithub
+// @supportURL    https://github.com/galaxy-sea/LocalTimeForGithub/issues
+// @downloadURL   https://raw.githubusercontent.com/galaxy-sea/LocalTimeForGithub/main/local-time/index.user.js
+// @updateURL     https://raw.githubusercontent.com/galaxy-sea/LocalTimeForGithub/main/local-time/index.user.js
 // ==/UserScript==
 
 (function () {
@@ -66,13 +66,15 @@
   }
 
   function formatEl(el) {
-    if (!el || el.getAttribute('data-24h-done') === '1') return;
+    if (!el) return;
     const dt = parseDateFromEl(el);
     if (!dt) return;
 
     if (!el.hasAttribute('title')) el.setAttribute('title', dt.toISOString());
     el.setAttribute('lang', LOCALE);        // <-- 用浏览器语言
-    el.textContent = DATE_TIME_FORMAT.format(dt);
+    const formatted = DATE_TIME_FORMAT.format(dt);
+    // GitHub 会定期重写组件文本；仅在内容不同时写入，避免观察器循环。
+    if (el.textContent !== formatted) el.textContent = formatted;
 
     el.removeAttribute('format');
     el.removeAttribute('precision');
@@ -102,13 +104,42 @@
     el.setAttribute(DONE_ATTR, '1');
   }
 
+  const timeObservers = new Map();
+  const timeObserverOptions = {
+    childList: true,
+    characterData: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['datetime', 'title', 'format', 'precision'],
+  };
+
+  function watchTimeEl(el) {
+    let observer = timeObservers.get(el);
+    if (!observer) {
+      observer = new MutationObserver(() => refresh());
+      timeObservers.set(el, observer);
+    }
+
+    function refresh() {
+      // 暂停监听自身写入，避免产生重复回调或循环。
+      observer.disconnect();
+      try {
+        formatEl(el);
+      } finally {
+        observer.observe(el, timeObserverOptions);
+      }
+    }
+
+    refresh();
+  }
+
   function processRoot(root = document) {
     // 先处理自身是时间元素的情况
-    if (isTimeEl(root)) formatEl(root);
+    if (isTimeEl(root)) watchTimeEl(root);
 
     // 再批量处理子元素
     const nodes = root.querySelectorAll(TIME_TAGS.join(','));
-    nodes.forEach(formatEl);
+    nodes.forEach(watchTimeEl);
 
     // 处理 commit 分组标题
     if (isCommitGroupTitle(root)) formatCommitGroupTitle(root);
@@ -120,35 +151,25 @@
 
   // 监听后续增量变更（如切换路由、懒加载、PR diff 展开等）
   const observer = new MutationObserver((mutations) => {
-    // 批量处理，尽量放到空闲时段，避免卡顿
-    const run = () => {
-      for (const m of mutations) {
-        // 新增节点
-        m.addedNodes && m.addedNodes.forEach((n) => {
-          if (n.nodeType !== 1) return;
-          processRoot(n);
+    for (const m of mutations) {
+      if (m.type === 'childList') {
+        m.addedNodes.forEach((node) => {
+          if (node.nodeType === 1) processRoot(node);
         });
-
-        // 属性变化：如果 GitHub 组件改回去了，我们再改一次
-        if (m.type === 'attributes' && isTimeEl(m.target)) {
-          // 只有在我们处理过且文本被还原（或属性被改）时再格式化
-          m.target.removeAttribute(DONE_ATTR);
-          formatEl(m.target);
-        }
       }
-    };
-    if (typeof window.requestIdleCallback === 'function') {
-      requestIdleCallback(run, { timeout: 500 });
-    } else {
-      setTimeout(run, 0);
+    }
+    // 路由切换后释放已移除组件；同一批次内移动的节点仍保持监听。
+    for (const [el, timeObserver] of timeObservers) {
+      if (!el.isConnected) {
+        timeObserver.disconnect();
+        timeObservers.delete(el);
+      }
     }
   });
 
   observer.observe(document.body, {
     childList: true,
     subtree: true,
-    attributes: true,
-    attributeFilter: ['datetime', 'title', 'format', 'precision'],
   });
 
   // 可选：在页面可见性变化时，重新格式化一次，保证一致性
